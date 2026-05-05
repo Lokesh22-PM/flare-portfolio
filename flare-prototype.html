@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flare — Interactive Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0a14;font-family:'Inter',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:100vh;padding:20px 10px 40px;color:#fff}
+h1.proto-title{font-family:'Sora',sans-serif;font-size:13px;font-weight:600;color:rgba(255,255,255,.35);letter-spacing:.1em;text-transform:uppercase;margin-bottom:18px}
+
+/* DEVICE FRAME */
+.device{width:375px;height:812px;background:#0f0f1a;border-radius:48px;border:2px solid #2a2a45;box-shadow:0 0 0 8px #111122,0 40px 80px rgba(0,0,0,.8),0 0 60px rgba(124,58,237,.15);position:relative;overflow:hidden;flex-shrink:0}
+.device-notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:30px;background:#0f0f1a;border-radius:0 0 18px 18px;z-index:100}
+.screen{position:absolute;inset:0;overflow:hidden;display:none;flex-direction:column}
+.screen.active{display:flex}
+
+/* NAV BAR */
+.screen-content{flex:1;overflow-y:auto;padding-top:68px;padding-bottom:80px;scrollbar-width:none}
+.screen-content::-webkit-scrollbar{display:none}
+.top-bar{position:absolute;top:0;left:0;right:0;height:64px;background:rgba(15,15,26,.9);backdrop-filter:blur(16px);border-bottom:1px solid #2a2a45;display:flex;align-items:center;justify-content:space-between;padding:0 18px;z-index:50}
+.top-bar-logo{display:flex;align-items:center;gap:8px}
+.logo-icon{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#7c3aed,#f59e0b);display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-weight:800;font-size:14px;box-shadow:0 0 16px rgba(124,58,237,.4)}
+.logo-text{font-family:'Sora',sans-serif;font-weight:700;font-size:17px}
+.top-bar-icons{display:flex;gap:4px}
+.icon-btn{width:34px;height:34px;border-radius:10px;background:transparent;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.5);transition:.2s;position:relative}
+.icon-btn:hover{background:#1e1e35;color:#fff}
+.badge{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#7c3aed;border:1.5px solid #0f0f1a}
+.badge.amber{background:#f59e0b}
+
+/* BOTTOM NAV */
+.bottom-nav{position:absolute;bottom:0;left:0;right:0;height:76px;background:rgba(15,15,26,.95);backdrop-filter:blur(16px);border-top:1px solid #2a2a45;display:flex;align-items:center;justify-content:space-around;padding:0 8px 8px;z-index:50}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 12px;border-radius:12px;cursor:pointer;transition:.2s;border:none;background:transparent;color:rgba(255,255,255,.35);font-family:'Inter',sans-serif}
+.nav-item:hover{color:rgba(255,255,255,.7)}
+.nav-item.active{color:#a78bfa;background:rgba(124,58,237,.12)}
+.nav-item svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-label{font-size:9px;font-weight:600;letter-spacing:.02em}
+
+/* CARDS */
+.card{background:linear-gradient(145deg,rgba(30,30,53,.9),rgba(22,22,42,.95));border:1px solid #2a2a45;border-radius:18px;transition:.2s}
+.card:hover{border-color:rgba(124,58,237,.3)}
+
+/* TYPOGRAPHY */
+.page-title{font-family:'Sora',sans-serif;font-weight:700;font-size:22px;color:#fff}
+.page-sub{font-size:12px;color:rgba(255,255,255,.38);margin-top:2px}
+.section-label{font-size:11px;font-weight:600;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.08em}
+
+/* TAGS */
+.tag{display:inline-flex;align-items:center;padding:3px 10px;border-radius:100px;font-size:10px;font-weight:600;border:1px solid rgba(124,58,237,.35);background:rgba(124,58,237,.12);color:#c4b5fd}
+.tag.green{border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.1);color:#86efac}
+.tag.amber{border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.1);color:#fcd34d}
+.tag.red{border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.1);color:#fca5a5}
+.tag.blue{border-color:rgba(59,130,246,.3);background:rgba(59,130,246,.1);color:#93c5fd}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;cursor:pointer;font-family:'Inter',sans-serif;font-weight:600;border-radius:12px;transition:.2s;text-decoration:none}
+.btn-primary{background:linear-gradient(135deg,#7c3aed,#9333ea);color:#fff;padding:10px 18px;font-size:13px;box-shadow:0 0 20px rgba(124,58,237,.3)}
+.btn-primary:hover{background:linear-gradient(135deg,#6d28d9,#7c3aed);box-shadow:0 0 28px rgba(124,58,237,.5)}
+.btn-ghost{background:transparent;color:#a78bfa;padding:9px 16px;font-size:13px;border:1px solid #2a2a45}
+.btn-ghost:hover{background:#1e1e35;border-color:rgba(124,58,237,.4)}
+
+/* INPUTS */
+.input{width:100%;padding:12px 14px;background:#1e1e35;border:1px solid #2a2a45;border-radius:12px;color:#fff;font-family:'Inter',sans-serif;font-size:13px;outline:none;transition:.2s}
+.input:focus{border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.15)}
+.input::placeholder{color:rgba(255,255,255,.25)}
+
+/* GLOW TEXT */
+.glow-text{background:linear-gradient(135deg,#c084fc,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* AVATAR */
+.avatar{border-radius:50%;border:2px solid #2a2a45;object-fit:cover}
+.avatar-sm{width:36px;height:36px}
+.avatar-md{width:44px;height:44px}
+
+/* SLIDER TABS */
+.tab-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.tab-row::-webkit-scrollbar{display:none}
+.tab-btn{padding:7px 14px;border-radius:10px;border:1px solid #2a2a45;background:transparent;color:rgba(255,255,255,.45);font-family:'Inter',sans-serif;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;transition:.2s;display:flex;align-items:center;gap:5px}
+.tab-btn.active{background:#7c3aed;color:#fff;border-color:#7c3aed;box-shadow:0 0 14px rgba(124,58,237,.35)}
+.tab-btn:not(.active):hover{color:rgba(255,255,255,.8);border-color:rgba(124,58,237,.35)}
+
+/* STAT CARD */
+.stat-card{flex:1;background:linear-gradient(145deg,rgba(30,30,53,.9),rgba(22,22,42,.95));border:1px solid #2a2a45;border-radius:16px;padding:14px;text-align:center}
+.stat-value{font-family:'Sora',sans-serif;font-weight:700;font-size:22px;color:#fff}
+.stat-label{font-size:10px;color:rgba(255,255,255,.35);margin-top:3px}
+
+/* PROGRESS BAR */
+.progress-bar{height:5px;background:rgba(255,255,255,.07);border-radius:100px;overflow:hidden}
+.progress-fill{height:100%;border-radius:100px;transition:.6s}
+
+/* POST CARD */
+.post-card{background:linear-gradient(145deg,rgba(30,30,53,.9),rgba(22,22,42,.95));border:1px solid #2a2a45;border-radius:18px;padding:16px;margin-bottom:12px;transition:.2s}
+.post-card:hover{border-color:rgba(124,58,237,.3)}
+.post-actions{display:flex;align-items:center;gap:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.06)}
+.action-btn{background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:5px;color:rgba(255,255,255,.35);font-size:12px;font-family:'Inter',sans-serif;transition:.2s;padding:4px 0}
+.action-btn:hover{color:#a78bfa}
+.action-btn.liked{color:#e879f9}
+.action-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* SCROLLABLE NAV ROW */
+.nav-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.nav-row::-webkit-scrollbar{display:none}
+
+/* METRIC GAUGE */
+.gauge-wrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+.gauge-ring{position:relative;width:58px;height:58px}
+.gauge-ring svg{transform:rotate(-90deg)}
+.gauge-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:#fff}
+.gauge-lbl{font-size:9px;color:rgba(255,255,255,.35);text-align:center}
+
+/* CHART BARS */
+.bar-chart{display:flex;align-items:flex-end;gap:5px;height:80px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar{width:100%;border-radius:4px 4px 0 0;transition:.6s}
+.bar-day{font-size:9px;color:rgba(255,255,255,.3);font-weight:500}
+
+/* TIP CARD */
+.tip-card{background:linear-gradient(145deg,rgba(30,30,53,.9),rgba(22,22,42,.95));border:1px solid #2a2a45;border-radius:18px;overflow:hidden;margin-bottom:12px}
+.tip-stripe{height:3px}
+.tip-body{padding:14px}
+
+/* RESOURCE CARD */
+.resource-card{display:flex;gap:12px;background:linear-gradient(145deg,rgba(30,30,53,.9),rgba(22,22,42,.95));border:1px solid #2a2a45;border-radius:16px;padding:14px;margin-bottom:10px;cursor:pointer;transition:.2s;text-decoration:none}
+.resource-card:hover{border-color:rgba(124,58,237,.35)}
+.res-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* JOURNAL ENTRY */
+.journal-entry{display:flex;gap:12px;background:linear-gradient(145deg,rgba(30,30,53,.9),rgba(22,22,42,.95));border:1px solid #2a2a45;border-radius:18px;padding:16px;margin-bottom:10px;cursor:pointer;transition:.2s}
+.journal-entry:hover{border-color:rgba(124,58,237,.3)}
+.date-block{display:flex;flex-direction:column;align-items:center;min-width:36px}
+
+/* ONBOARDING */
+.ob-screen{padding:28px 20px;display:flex;flex-direction:column;height:100%}
+
+/* PAIN SLIDER */
+input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:100px;background:rgba(255,255,255,.08);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#c084fc);cursor:pointer;box-shadow:0 0 10px rgba(124,58,237,.5)}
+
+/* HEARTBEAT ANIMATION */
+@keyframes heartbeat{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.heartbeat{animation:heartbeat 2s ease-in-out infinite}
+
+/* PULSE GLOW */
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 20px rgba(124,58,237,.2)}50%{box-shadow:0 0 40px rgba(124,58,237,.5)}}
+
+/* SLIDE TRANSITION */
+.screen{animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* LANDING specific */
+.landing-hero{padding:36px 20px 0;text-align:center;overflow-y:auto;height:100%}
+
+/* MOOD BUTTONS */
+.mood-btn{flex:1;padding:10px 6px;border-radius:12px;border:1px solid #2a2a45;background:transparent;cursor:pointer;font-size:18px;transition:.2s}
+.mood-btn.active{background:rgba(124,58,237,.2);border-color:#7c3aed;transform:scale(1.1)}
+
+/* LIKE ANIMATION */
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.4)}100%{transform:scale(1)}}
+.pop{animation:pop .25s ease}
+
+/* TOAST NOTIFICATION */
+#toast{position:absolute;bottom:96px;left:50%;transform:translateX(-50%) translateY(10px);background:rgba(20,20,40,.97);border:1px solid rgba(124,58,237,.45);border-radius:12px;padding:9px 16px;font-family:'Inter',sans-serif;font-size:11px;font-weight:600;color:#fff;z-index:9999;opacity:0;transition:opacity .28s,transform .28s;pointer-events:none;white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.6),0 0 16px rgba(124,58,237,.2);max-width:300px;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<h1 class="proto-title">Flare — Interactive Prototype · Click the nav to explore</h1>
+
+<div class="device">
+  <div class="device-notch"></div>
+
+  <!-- ═══════════════════════════════════════════
+       SCREEN 1: LANDING
+  ════════════════════════════════════════════ -->
+  <div class="screen active" id="screen-landing">
+    <div class="landing-hero" style="padding-bottom:40px;overflow-y:auto;height:100%">
+      <!-- Logo -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-top:38px;margin-bottom:32px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="logo-icon">F</div>
+          <span style="font-family:'Sora',sans-serif;font-weight:700;font-size:18px">Flare</span>
+        </div>
+        <button class="btn btn-ghost" style="padding:7px 14px;font-size:12px" onclick="showScreen('dashboard')">Log in</button>
+      </div>
+
+      <!-- Badge -->
+      <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:100px;border:1px solid rgba(124,58,237,.35);background:rgba(124,58,237,.1);font-size:11px;color:#c4b5fd;margin-bottom:24px">
+        ✦ Built for young adults with autoimmune conditions
+      </div>
+
+      <!-- Hero text -->
+      <h1 style="font-family:'Sora',sans-serif;font-weight:800;font-size:32px;line-height:1.15;margin-bottom:16px">
+        You don't have to<br><span class="glow-text">navigate this alone.</span>
+      </h1>
+      <p style="font-size:13px;color:rgba(255,255,255,.5);line-height:1.7;margin-bottom:28px;padding:0 10px">
+        Connect with people who truly understand. Track your journey. Get weekly AI insights.
+      </p>
+
+      <!-- CTA -->
+      <button class="btn btn-primary" style="width:100%;padding:14px;font-size:14px;margin-bottom:10px;border-radius:14px" onclick="showScreen('onboarding')">
+        <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        Start your journey — it's free
+      </button>
+      <button class="btn btn-ghost" style="width:100%;padding:13px;font-size:13px;border-radius:14px;border-color:#2a2a45" onclick="showScreen('dashboard')">
+        Explore the app →
+      </button>
+
+      <!-- Trust row -->
+      <div style="display:flex;justify-content:center;gap:16px;margin:20px 0;flex-wrap:wrap">
+        <span style="font-size:11px;color:rgba(255,255,255,.35);display:flex;align-items:center;gap:5px">✓ Free forever</span>
+        <span style="font-size:11px;color:rgba(255,255,255,.35);display:flex;align-items:center;gap:5px">✓ No ads, ever</span>
+        <span style="font-size:11px;color:rgba(255,255,255,.35);display:flex;align-items:center;gap:5px">✓ Data encrypted</span>
+      </div>
+
+      <!-- Conditions strip -->
+      <p style="font-size:10px;color:rgba(255,255,255,.25);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px">Supporting all conditions</p>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:28px">
+        <span class="tag">Lupus</span><span class="tag">RA</span><span class="tag">MS</span>
+        <span class="tag">Crohn's</span><span class="tag">Psoriasis</span><span class="tag">T1D</span>
+        <span class="tag">Hashimoto's</span><span class="tag">Celiac</span><span class="tag">+40 more</span>
+      </div>
+
+      <!-- Social proof -->
+      <div class="card" style="padding:16px;text-align:left">
+        <div style="display:flex;gap:-6px;margin-bottom:8px">
+          <img src="https://api.dicebear.com/8.x/avataaars/svg?seed=A" class="avatar avatar-sm" style="margin-right:-8px;z-index:3">
+          <img src="https://api.dicebear.com/8.x/avataaars/svg?seed=B" class="avatar avatar-sm" style="margin-right:-8px;z-index:2">
+          <img src="https://api.dicebear.com/8.x/avataaars/svg?seed=C" class="avatar avatar-sm" style="z-index:1">
+        </div>
+        <p style="font-size:12px;color:rgba(255,255,255,.7);line-height:1.5"><strong style="color:#fff">12,847 warriors</strong> already sharing their journey</p>
+        <div style="display:flex;gap:2px;margin-top:6px">
+          ⭐⭐⭐⭐⭐ <span style="font-size:11px;color:rgba(255,255,255,.4);margin-left:6px">4.9 avg rating</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SCREEN 2: ONBOARDING
+  ════════════════════════════════════════════ -->
+  <div class="screen" id="screen-onboarding">
+    <div class="ob-screen" style="overflow-y:auto;padding-top:50px">
+      <div style="margin-bottom:24px">
+        <div style="height:4px;background:rgba(255,255,255,.07);border-radius:100px;margin-bottom:8px">
+          <div style="height:100%;width:33%;background:linear-gradient(90deg,#7c3aed,#f59e0b);border-radius:100px"></div>
+        </div>
+        <p style="font-size:11px;color:rgba(255,255,255,.3);text-align:right">Step 1 of 3</p>
+      </div>
+
+      <div style="width:44px;height:44px;border-radius:14px;background:rgba(124,58,237,.2);display:flex;align-items:center;justify-content:center;margin-bottom:16px">
+        <svg viewBox="0 0 24 24" style="width:22px;height:22px;stroke:#a78bfa;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M9 12h3.75M9 15h3.75M9 18h3.75M9 6h6M6 3h12a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2z"/></svg>
+      </div>
+      <h2 style="font-family:'Sora',sans-serif;font-weight:700;font-size:22px;margin-bottom:6px">Your conditions</h2>
+      <p style="font-size:13px;color:rgba(255,255,255,.45);margin-bottom:20px">Select all that apply — we'll personalise everything for you.</p>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px" id="condition-list">
+        <!-- rendered by JS -->
+      </div>
+
+      <button class="btn btn-primary" style="width:100%;padding:14px;font-size:14px;border-radius:14px;margin-top:auto" onclick="showScreen('dashboard')">
+        Continue →
+      </button>
+      <p style="text-align:center;font-size:11px;color:rgba(255,255,255,.25);margin-top:12px">Already have an account? <span style="color:#a78bfa;cursor:pointer" onclick="showScreen('dashboard')">Sign in</span></p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SCREEN 3: DASHBOARD
+  ════════════════════════════════════════════ -->
+  <div class="screen" id="screen-dashboard">
+    <div class="top-bar">
+      <div class="top-bar-logo">
+        <div class="logo-icon">F</div>
+        <span style="font-family:'Sora',sans-serif;font-weight:700;font-size:17px">Flare</span>
+      </div>
+      <div class="top-bar-icons">
+        <button class="icon-btn"><svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg><div class="badge"></div></button>
+        <button class="icon-btn"><svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg><div class="badge amber"></div></button>
+        <button class="icon-btn" style="padding:0" onclick="showScreen('profile')"><img src="https://api.dicebear.com/8.x/avataaars/svg?seed=Alex&backgroundColor=b6e3f4" class="avatar" style="width:30px;height:30px;border-radius:50%"></button>
+      </div>
+    </div>
+
+    <div class="screen-content" style="padding:72px 16px 88px">
+      <!-- Greeting + streak -->
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px">
+        <div>
+          <p style="font-size:12px;color:rgba(255,255,255,.45);display:flex;align-items:center;gap:5px;margin-bottom:4px">
+            <svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            Good morning
+          </p>
+          <h2 style="font-family:'Sora',sans-serif;font-weight:700;font-size:24px">Alex 👋</h2>
+        </div>
+        <div class="card" style="padding:8px 12px;display:flex;align-items:center;gap:6px">
+          <span style="font-size:16px">🔥</span>
+          <div>
+            <span style="font-family:'Sora',sans-serif;font-weight:700;font-size:16px;color:#fcd34d">14</span>
+            <span style="font-size:10px;color:rgba(255,255,255,.35);margin-left:3px">day streak</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Check-in CTA -->
+      <div class="card" style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;border-color:rgba(124,58,237,.3);background:linear-gradient(135deg,rgba(124,58,237,.15),rgba(22,22,42,.95))">
+        <div>
+          <p style="font-weight:600;font-size:13px;margin-bottom:3px">Today's check-in</p>
+          <p style="font-size:11px;color:rgba(255,255,255,.4)">How are you feeling right now?</p>
+        </div>
+        <button class="btn btn-primary" style="padding:8px 14px;font-size:12px;border-radius:10px" onclick="showScreen('journal-new')">
+          + Log now
+        </button>
+      </div>
+
+      <!-- Today snapshot -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <span class="section-label">Today's snapshot</span>
+        <span style="font-size:11px;color:#a78bfa;cursor:pointer" onclick="showScreen('journal')">View log →</span>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:16px">
+        <div class="stat-card" style="text-align:center;padding:12px 8px">
+          <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:#f87171;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin:0 auto 4px"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+          <div class="stat-value" style="font-size:20px;color:#f87171">4</div>
+          <div class="stat-label">Pain</div>
+        </div>
+        <div class="stat-card" style="text-align:center;padding:12px 8px">
+          <span style="font-size:18px;display:block;margin-bottom:4px">⚡</span>
+          <div class="stat-value" style="font-size:20px;color:#fbbf24">3</div>
+          <div class="stat-label">Fatigue</div>
+        </div>
+        <div class="stat-card" style="text-align:center;padding:12px 8px">
+          <span style="font-size:18px;display:block;margin-bottom:4px">😊</span>
+          <div class="stat-value" style="font-size:20px;color:#a78bfa">4</div>
+          <div class="stat-label">Mood</div>
+        </div>
+      </div>
+
+      <!-- Mini bar chart -->
+      <div class="card" style="padding:14px 16px;margin-bottom:14px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <span style="font-size:12px;font-weight:600;color:#fff">Pain this week</span>
+          <span style="font-size:10px;color:rgba(34,197,94,.8);display:flex;align-items:center;gap:3px">↓ Stable</span>
+        </div>
+        <div class="bar-chart">
+          <div class="bar-col"><div class="bar" style="height:20%;background:rgba(124,58,237,.4)"></div><span class="bar-day">S</span></div>
+          <div class="bar-col"><div class="bar" style="height:20%;background:rgba(124,58,237,.4)"></div><span class="bar-day">S</span></div>
+          <div class="bar-col"><div class="bar" style="height:20%;background:rgba(124,58,237,.4)"></div><span class="bar-day">M</span></div>
+          <div class="bar-col"><div class="bar" style="height:50%;background:rgba(245,158,11,.5)"></div><span class="bar-day">T</span></div>
+          <div class="bar-col"><div class="bar" style="height:60%;background:rgba(239,68,68,.5)"></div><span class="bar-day">W</span></div>
+          <div class="bar-col"><div class="bar" style="height:30%;background:rgba(124,58,237,.4)"></div><span class="bar-day">T</span></div>
+          <div class="bar-col"><div class="bar" style="height:40%;background:linear-gradient(to top,#7c3aed,#c084fc)"></div><span class="bar-day" style="color:#a78bfa">F</span></div>
+        </div>
+        <p style="font-size:10px;color:rgba(255,255,255,.3);margin-top:8px;text-align:right;cursor:pointer" onclick="showScreen('report')">Full report →</p>
+      </div>
+
+      <!-- Quick access -->
+      <div style="display:flex;gap:8px;margin-bottom:16px">
+        <div class="card" style="flex:1;padding:14px;text-align:center;cursor:pointer" onclick="showScreen('community')">
+          <div style="width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#1d4ed8,#3b82f6);margin:0 auto 8px;display:flex;align-items:center;justify-content:center">
+            <svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+          </div>
+          <p style="font-size:11px;font-weight:600;color:rgba(255,255,255,.8)">Community</p>
+          <p style="font-size:9px;color:rgba(255,255,255,.3);margin-top:2px">12k members</p>
+        </div>
+        <div class="card" style="flex:1;padding:14px;text-align:center;cursor:pointer" onclick="showScreen('journal')">
+          <div style="width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#a855f7);margin:0 auto 8px;display:flex;align-items:center;justify-content:center">
+            <svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+          </div>
+          <p style="font-size:11px;font-weight:600;color:rgba(255,255,255,.8)">Journal</p>
+          <p style="font-size:9px;color:rgba(255,255,255,.3);margin-top:2px">187 logs</p>
+        </div>
+        <div class="card" style="flex:1;padding:14px;text-align:center;cursor:pointer" onclick="showScreen('tips')">
+          <div style="width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#b45309,#f59e0b);margin:0 auto 8px;display:flex;align-items:center;justify-content:center">
+            <svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M12 2a7 7 0 017 7c0 2.38-1.19 4.47-3 5.74V17a2 2 0 01-2 2H10a2 2 0 01-2-2v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 017-7zM9 21h6M10 21v1M14 21v1"/></svg>
+          </div>
+          <p style="font-size:11px;font-weight:600;color:rgba(255,255,255,.8)">Tips</p>
+          <p style="font-size:9px;color:rgba(255,255,255,.3);margin-top:2px">5 new today</p>
+        </div>
+      </div>
+
+      <!-- Community highlight -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <span class="section-label">Community highlight</span>
+        <span style="font-size:11px;color:#a78bfa;cursor:pointer" onclick="showScreen('community')">See all →</span>
+      </div>
+      <div class="post-card" onclick="showScreen('community')">
+        <div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px">
+          <img src="https://api.dicebear.com/8.x/avataaars/svg?seed=Maya&backgroundColor=ffdfbf" class="avatar avatar-sm">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span style="font-weight:600;font-size:13px">Maya Chen</span>
+              <span class="tag amber" style="font-size:9px;padding:2px 8px">Milestone</span>
+            </div>
+            <p style="font-size:10px;color:rgba(255,255,255,.35);margin-top:2px">Lupus (SLE) · 2h ago</p>
+          </div>
+        </div>
+        <p style="font-size:13px;color:rgba(255,255,255,.78);line-height:1.6">Finally had a good week after three months of flaring! Energy is slowly coming back 💜 If you're in a flare right now — it does get better.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px">
+          <span style="font-size:10px;color:rgba(167,139,250,.6)">#flare-recovery</span>
+          <span style="font-size:10px;color:rgba(167,139,250,.6)">#lupus</span>
+          <span style="font-size:10px;color:rgba(167,139,250,.6)">#hope</span>
+        </div>
+        <div class="post-actions">
+          <button class="action-btn liked" id="like-btn-hero" onclick="toggleLike(event,'like-btn-hero','like-count-hero')">
+            <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" fill="#e879f9" stroke="#e879f9"/></svg>
+            <span id="like-count-hero">142</span>
+          </button>
+          <button class="action-btn"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>38</button>
+          <button class="action-btn"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>12</button>
+        </div>
+      </div>
+
+      <!-- Tip of the day -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;margin-top:4px">
+        <span class="section-label">Tip for today</span>
+        <span style="font-size:11px;color:#a78bfa;cursor:pointer" onclick="showScreen('tips')">More tips →</span>
+      </div>
+      <div class="card" style="padding:14px 16px;border-color:rgba(245,158,11,.2);background:linear-gradient(135deg,rgba(245,158,11,.06),rgba(22,22,42,.95));cursor:pointer" onclick="showScreen('tips')">
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <div style="width:38px;height:38px;border-radius:12px;background:rgba(245,158,11,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            💡
+          </div>
+          <div>
+            <span style="font-size:10px;color:#fbbf24;font-weight:600;text-transform:uppercase;letter-spacing:.08em">Flare Management</span>
+            <p style="font-size:13px;font-weight:600;color:#fff;margin:3px 0">Managing Flare Fatigue: Energy Conservation Techniques</p>
+            <p style="font-size:11px;color:rgba(255,255,255,.45);line-height:1.5">Occupational therapy-backed strategies to extend your energy on flare days.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pro Upgrade Banner -->
+      <div style="margin-top:14px;margin-bottom:14px;padding:16px;border-radius:18px;background:linear-gradient(135deg,rgba(124,58,237,.18),rgba(245,158,11,.1));border:1px solid rgba(124,58,237,.35);display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer" onclick="showScreen('profile')">
+        <div>
+          <p style="font-size:11px;color:#fbbf24;font-weight:700;margin-bottom:3px">✦ Flare Pro</p>
+          <p style="font-size:12px;font-weight:600;color:#fff">Unlock unlimited logs &amp; full AI reports</p>
+          <p style="font-size:10px;color:rgba(255,255,255,.45);margin-top:2px">$7.99/month · cancel anytime</p>
+        </div>
+        <button class="btn btn-primary" style="padding:9px 14px;font-size:12px;white-space:nowrap;flex-shrink:0">Upgrade →</button>
+      </div>
+
+      <!-- Badges -->
+      <div class="card" style="padding:14px 16px;margin-top:0">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <span style="font-size:13px;font-weight:600;color:#fff">Your badges</span>
+          <span style="font-size:10px;color:rgba(255,255,255,.3)">4 earned</span>
+        </div>
+        <div style="display:flex;gap:12px">
+          <div style="text-align:center"><div style="width:44px;height:44px;border-radius:12px;background:#1e1e35;border:1px solid #2a2a45;display:flex;align-items:center;justify-content:center;font-size:20px">🔥</div><p style="font-size:9px;color:rgba(255,255,255,.35);margin-top:4px;max-width:44px;line-height:1.3">2-Week Streak</p></div>
+          <div style="text-align:center"><div style="width:44px;height:44px;border-radius:12px;background:#1e1e35;border:1px solid #2a2a45;display:flex;align-items:center;justify-content:center;font-size:20px">⭐</div><p style="font-size:9px;color:rgba(255,255,255,.35);margin-top:4px;max-width:44px;line-height:1.3">Community Star</p></div>
+          <div style="text-align:center"><div style="width:44px;height:44px;border-radius:12px;background:#1e1e35;border:1px solid #2a2a45;display:flex;align-items:center;justify-content:center;font-size:20px">💜</div><p style="font-size:9px;color:rgba(255,255,255,.35);margin-top:4px;max-width:44px;line-height:1.3">First Share</p></div>
+          <div style="text-align:center"><div style="width:44px;height:44px;border-radius:12px;background:#1e1e35;border:1px solid #2a2a45;display:flex;align-items:center;justify-content:center;font-size:20px">📌</div><p style="font-size:9px;color:rgba(255,255,255,.35);margin-top:4px;max-width:44px;line-height:1.3">Tip Saver</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav" id="nav-dashboard"></div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════
+       SCREEN 4: COMMUNITY
+  ════════════════════════════════════════════ -->
+  <div class="screen" id="screen-community">
+    <div class="top-bar">
+      <div class="top-bar-logo"><div class="logo-icon">F</div><span style="font-family:'Sora',sans-serif;font-weight:700;font-size:17px">Flare</span></div>
+      <div class="top-bar-icons">
+        <button class="icon-btn"><svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
+        <button class="icon-btn" onclick="toggleCompose()">
+          <svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="screen-content" style="padding:72px 16px 88px">
+      <div style="margin-bottom:14px">
+        <h1 class="page-title">Community</h1>
+        <p class="page-sub">12,847 warriors sharing their journey</p>
+      </div>
+
+      <!-- Compose box (hidden by default) -->
+      <div id="compose-box" class="card" style="padding:14px;margin-bottom:14px;display:none;border-color:rgba(124,58,237,.4)">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+          <button class="tab-btn active" style="font-size:10px;padding:5px 10px">Experience</button>
+          <button class="tab-btn" style="font-size:10px;padding:5px 10px">Question</button>
+          <button class="tab-btn" style="font-size:10px;padding:5px 10px">Tip</button>
+          <button class="tab-btn" style="font-size:10px;padding:5px 10px">Milestone</button>
+          <button class="tab-btn" style="font-size:10px;padding:5px 10px">Vent</button>
+        </div>
+        <textarea class="input" style="height:80px;resize:none;font-size:12px" placeholder="Share what's on your mind..."></textarea>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn btn-ghost" style="flex:1;padding:9px;font-size:12px" onclick="toggleCompose()">Cancel</button>
+          <button class="btn btn-primary" style="flex:1;padding:9px;font-size:12px" onclick="publishPost()">Post to community</button>
+        </div>
+      </div>
+
+      <!-- DM strip -->
+      <div class="card" style="padding:12px 14px;margin-bottom:14px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <span style="font-size:12px;font-weight:600;color:#fff">Messages</span>
+          <span style="font-size:11px;color:#a78bfa">See all</span>
+        </div>
+        <div style="display:flex;gap:14px">
+          <div style="text-align:center;cursor:pointer">
+            <div style="position:relative;display:inline-block">
+              <img src="https://api.dicebear.com/8.x/avataaars/svg?seed=Maya&backgroundColor=ffdfbf" class="avatar avatar-sm">
+              <div style="position:absolute;bottom:0;right:0;width:10px;height:10px;background:#22c55e;border-radius:50%;border:2px solid #0f0f1a"></div>
+              <div style="position:absolute;top:-3px;right:-3px;width:16px;height:16px;background:#7c3aed;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;border:1.5px solid #0f0f1a">2</div>
+            </div>
+            <p style="font-size:9px;color:rgba(255,255,255,.45);margin-top:4px">Maya</p>
+          </div>
+          <div style="text-align:center;cursor:pointer">
+            <div style="position:relative;display:inline-block">
+              <img src="https://api.dicebear.com/8.x/avataaars/svg?seed=Jordan&backgroundColor=c0aede" class="avatar avatar-sm">
+            </div>
+            <p style="font-size:9px;color:rgba(255,255,255,.45);margin-top:4px">Jordan</p>
+          </div>
+          <div style="text-align:center;cursor:pointer">
+            <div style="position:relative;display:inline-block">
+              <img src="https://api.dicebear.com/8.x/avataaars/svg?seed=Sam&backgroundColor=d1f4d1" class="avatar avatar-sm">
+              <div style="position:absolute;bottom:0;right:0;width:10px;height:10px;background:#22c55e;border-radius:50%;border:2px solid #0f0f1a"></div>
+              <div style="position:absolute;top:-3px;right:-3px;width:16px;height:16px;background:#7c3aed;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;border:1.5px solid #0f0f1a">1</div>
+            </div>
+            <p style="font-size:9px;color:rgba(255,255,255,.45);margin-top:4px">Sam</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter tabs -->
+      <div class="tab-row" style="margin-bottom:10px">
+        <button class="tab-btn active">🔥 All</button>
+        <button class="tab-btn">⭐ Experience</button>
+        <button class="tab-btn">❓ Question</button>
+        <button class="tab-btn">💡 Tip</button>
+        <button class="tab-btn">🏆 Milestone</button>
+        <button class="tab-btn">💨 Vent</button>
+      </div>
+
+      <!-- Posts -->
+      <div class="post-card">
+        <div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px">
+          <img src="https://api.dicebear.com/8.x/avataaars/svg?seed=Maya&backgroundColor=ffdfbf" class="avatar avatar-sm">
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span style="font-weight:600;font-size:13px">Maya Chen</span>
+              <span class="tag amber" style="font-size:9px;padding:2px 8px">Milestone</span>
+            </div>
+            <p style="font-size:10px;color:rgba(255,255,255,.35)">@mayac · Lupus · 2h ago</p>
+          </div>
+        </div>
+        <p style="font-size:13px;color:rgba(255,255,255,.78);line-height:1.65;margin-bottom:8px">Finally had a good week after three months of flaring! My rheumatologist adjusted my Plaquenil dose. Energy is coming back slowly. If you're in a flare right now — it does get better. Sending all of you so much love 💜</p>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:2px">
+          <span style="font-size:10px;color:rgba(167,139,250,.6)">#flare-recovery</span><span style="font-size:10px;color:rgba(167,139,250,.6)">#lupus</span><span style="font-size:10px;color:rgba(167,139,250,.6)">#hope</span>
+        </div>
+        <div class="post-actions">
+          <button class="action-btn liked" id="like1" onclick="toggleLike(event,'like1','lc1')"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" fill="#e879f9" stroke="#e879f9"/></svg><span id="lc1">142</span></button>
+          <button class="action-btn"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>38</button>
+          <button class="action-btn"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>12</button>
+          <button class="action-btn" style="margin-left:auto"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg></button>
+        </div>
+      </div>
+
+      <div class="post-card">
+        <div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px">
+          <img src="https://api.dicebear.com/8.x/avataaars/svg?seed=Jordan&backgroundColor=c0aede" class="avatar avatar-sm">
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span style="font-weight:600;font-size:13px">Jordan Kim</span>
+              <span class="tag blue" style="font-size:9px;padding:2px 8px">Question</span>
+            </div>
+            <p style="font-size:10px;color:rgba(255,255,255,.35)">@jordank · MS · 6h ago</p>
+          </div>
+        </div>
+        <p style="font-size:13px;color:rgba(255,255,255,.78);line-height:1.65;margin-bottom:8px">Hot take: the hardest part of MS isn't the physical symptoms — it's explaining fatigue to people who've never experienced it. "But you don't look sick" is something I hear constantly. What's the most invalidating thing people have said to you?</p>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:2px">
+          <span style="font-size:10px;color:rgba(167,139,250,.6)">#ms</span><span style="font-size:10px;color:rgba(167,139,250,.6)">#invisible-illness</span><span style="font-size:10px;color:rgba(167,139,250,.6)">#fatigue</span>
+        </div>
+        <div class="post-actions">
+          <button class="action-btn" id="like2" onclick="toggleLike(event,'like2','lc2')"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg><span id="lc2">89</span></button>
+          <button class="action-btn"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>67</button>
+          <button class="action-btn"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>31</button>
+          <button class="action-btn" style="margin-left:auto"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" fill="#fbbf24" stroke="#fbbf24"/></svg></button>
+        </div>
+      </div>
+
+      <div class="post-card">
+        <div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px">
+          <img src="https://api.dicebear.com/8.x/avataaars/svg?seed=Sam&backgroundColor=d1f4d1" class="avatar avatar-sm">
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span style="font-weight:600;font-size:13px">Sam Torres</span>
+              <span class="tag green" style="font-size:9px;padding:2px 8px">Tip</span>
+            </div>
+            <p style="font-size:10px;color:rgba(255,255,255,.35)">@samt · RA · Yesterday</p>
+          </div>
+        </div>
+        <p style="font-size:13px;color:rgba(255,255,255,.78);line-height:1.65;margin-bottom:8px">Tip for morning stiffness: I set a warm water bottle by my bed every night. First thing in the morning I do 10 mins of gentle heat therapy before getting up. Changed my mornings completely 🥗</p>
+        <div class="post-actions">
+          <button class="action-btn" id="like3" onclick="toggleLike(event,'like3','lc3')"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg><span id="lc3">201</span></button>
+          <button class="action-btn"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>44</button>
+          <button class="action-btn"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>88</button>
+        </div>
+      </div>
+
+      <div class="post-card" style="border-color:rgba(239,68,68,.25);background:linear-gradient(145deg,rgba(30,20,20,.9),rgba(22,22,42,.95))">
+        <div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px">
+          <img src="https://api.dicebear.com/8.x/avataaars/svg?seed=Eli&backgroundColor=b6e3f4" class="avatar avatar-sm">
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span style="font-weight:600;font-size:13px">Eli Brooks</span>
+              <span class="tag red" style="font-size:9px;padding:2px 8px">Vent</span>
+            </div>
+            <p style="font-size:10px;color:rgba(255,255,255,.35)">@elibrooks · Hashimoto's · 3h ago</p>
+          </div>
+        </div>
+        <p style="font-size:13px;color:rgba(255,255,255,.78);line-height:1.65;margin-bottom:8px">Brain fog is so bad today I had to re-read a single paragraph 6 times and still couldn't retain it. My boss doesn't understand. Not looking for advice, just needed to say it out loud.</p>
+        <div class="post-actions">
+          <button class="action-btn" id="like4" onclick="toggleLike(event,'like4','lc4')"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg><span id="lc4">156</span></button>
+          <button class="action-btn"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>91</button>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav" id="nav-community"></div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════
+       SCREEN 5: JOURNAL LIST
+  ════════════════════════════════════════════ -->
+  <div class="screen" id="screen-journal">
+    <div class="top-bar">
+      <div><h1 style="font-family:'Sora',sans-serif;font-weight:700;font-size:18px">Journey Log</h1></div>
+      <button class="btn btn-primary" style="padding:7px 14px;font-size:12px;border-radius:10px" onclick="showScreen('journal-new')">+ Log Today</button>
+    </div>
+    <div class="screen-content" style="padding:72px 16px 88px">
+      <!-- Stats -->
+      <div style="display:flex;gap:8px;margin-bottom:16px">
+        <div class="stat-card"><div style="font-size:18px;margin-bottom:4px">🔥</div><div class="stat-value" style="color:#fbbf24;font-size:18px">14</div><div class="stat-label">day streak</div></div>
+        <div class="stat-card"><div style="font-size:18px;margin-bottom:4px">📓</div><div class="stat-value" style="color:#a78bfa;font-size:18px">187</div><div class="stat-label">total logs</div></div>
+        <div class="stat-card"><div style="font-size:18px;margin-bottom:4px">⚡</div><div class="stat-value" style="color:#f87171;font-size:18px">3</div><div class="stat-label">flares/mo</div></div>
+      </div>
+
+      <!-- Heatmap -->
+      <div class="card" style="padding:14px 16px;margin-bottom:16px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <span style="font-size:12px;font-weight:600;color:#fff">April 2024 — Pain heatmap</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">
+          <div style="font-size:8px;color:rgba(255,255,255,.25);text-align:center">S</div>
+          <div style="font-size:8px;color:rgba(255,255,255,.25);text-align:center">M</div>
+          <div style="font-size:8px;color:rgba(255,255,255,.25);text-align:center">T</div>
+          <div style="font-size:8px;color:rgba(255,255,255,.25);text-align:center">W</div>
+          <div style="font-size:8px;color:rgba(255,255,255,.25);text-align:center">T</div>
+          <div style="font-size:8px;color:rgba(255,255,255,.25);text-align:center">F</div>
+          <div style="font-size:8px;color:rgba(255,255,255,.25);text-align:center">S</div>
+          <div></div>
+          <div style="aspect-ratio:1;border-radius:3px;background:rgba(34,197,94,.7)"></div>
+          <div style="aspect-ratio:1;border-radius:3px;background:rgba(34,197,94,.7)"></div>
+          <div style="aspect-ratio:1;border-radius:3px;background:rgba(245,158,11,.6)"></div>
+          <div style="aspect-ratio:1;border-radius:3px;background:rgba(245,158,11,.6)"></div>
+          <div style="aspect-ratio:1;border-radius:3px;background:rgba(34,197,94,.7)"></div>
+          <div style="aspect-ratio:1;border-radius:3px;background:rgba(34,197,94,.7)"></div>
+          <div style="aspect-ratio:1;border-radius:3px;background:rgba(34,197,94,.5)"></div>
+          <div style="aspect-ratio:1;border-radius:3px;background:rgba(245,158,11,.6)"></div>
+          <div style="aspect-ratio:1;border-radius:3px;background:rgba(239,68,68,.7)"></div>
+          <div style="aspect-ratio:1;border-radius:3px;background:rgba(245,158,11,.6)"></div>
+          <div style="aspect-ratio:1;border-radius:3px;background:rgba(245,158,11,.5)"></div>
+          <div style="aspect-ratio:1;border-radius:3px;background:rgba(34,197,94,.5)"></div>
+          <div style="aspect-ratio:1;border-radius:3px;background:rgba(34,197,94,.7)"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:10px">
+          <span style="font-size:9px;color:rgba(255,255,255,.3)">Less pain</span>
+          <div style="width:12px;height:12px;border-radius:2px;background:rgba(34,197,94,.7)"></div>
+          <div style="width:12px;height:12px;border-radius:2px;background:rgba(245,158,11,.6)"></div>
+          <div style="width:12px;height:12px;border-radius:2px;background:rgba(239,68,68,.7)"></div>
+          <span style="font-size:9px;color:rgba(255,255,255,.3)">More pain</span>
+        </div>
+      </div>
+
+      <span class="section-label" style="display:block;margin-bottom:10px">Recent entries</span>
+
+      <!-- Entry: Today -->
+      <div class="journal-entry" onclick="showScreen('journal-new')">
+        <div class="date-block">
+          <span style="font-size:9px;color:rgba(255,255,255,.35);text-transform:uppercase">Apr</span>
+          <span style="font-family:'Sora',sans-serif;font-weight:700;font-size:22px;color:#fff;line-height:1">12</span>
+          <span style="font-size:8px;color:#a78bfa;font-weight:600;margin-top:2px">TODAY</span>
+        </div>
+        <div style="flex:1">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+            <span style="font-size:11px;font-weight:600;color:#f87171">Pain 4/10</span>
+            <span style="font-size:11px;color:rgba(255,255,255,.45)">Fatigue 3/5</span>
+            <span style="font-size:13px">😊</span>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px">
+            <span class="tag" style="font-size:9px;padding:2px 8px">Joint pain</span>
+            <span class="tag" style="font-size:9px;padding:2px 8px">Fatigue</span>
+            <span class="tag" style="font-size:9px;padding:2px 8px">Brain fog</span>
+          </div>
+          <p style="font-size:11px;color:rgba(255,255,255,.35);line-height:1.4">Woke up with stiff fingers again. Took longer than usual to get going...</p>
+        </div>
+        <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:rgba(255,255,255,.2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;align-self:center"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+
+      <!-- Entry: Flare day -->
+      <div class="journal-entry" style="border-color:rgba(239,68,68,.25)">
+        <div class="date-block">
+          <span style="font-size:9px;color:rgba(255,255,255,.35);text-transform:uppercase">Apr</span>
+          <span style="font-family:'Sora',sans-serif;font-weight:700;font-size:22px;color:#fff;line-height:1">10</span>
+        </div>
+        <div style="flex:1">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+            <span style="font-size:11px;font-weight:600;color:#f87171">Pain 6/10</span>
+            <span style="font-size:11px;color:rgba(255,255,255,.45)">Fatigue 5/5</span>
+            <span style="font-size:13px">😔</span>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px">
+            <span class="tag red" style="font-size:9px;padding:2px 8px">⚡ Flare day</span>
+            <span class="tag" style="font-size:9px;padding:2px 8px">Rash</span>
+          </div>
+          <p style="font-size:11px;color:rgba(255,255,255,.35);line-height:1.4">Bad flare day. Had to cancel plans. Stayed in bed most of the day...</p>
+        </div>
+        <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:rgba(255,255,255,.2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;align-self:center"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+
+      <!-- Entry: Good day -->
+      <div class="journal-entry" style="border-color:rgba(34,197,94,.2)">
+        <div class="date-block">
+          <span style="font-size:9px;color:rgba(255,255,255,.35);text-transform:uppercase">Apr</span>
+          <span style="font-family:'Sora',sans-serif;font-weight:700;font-size:22px;color:#fff;line-height:1">8</span>
+        </div>
+        <div style="flex:1">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+            <span style="font-size:11px;font-weight:600;color:#86efac">Pain 2/10</span>
+            <span style="font-size:11px;color:rgba(255,255,255,.45)">Fatigue 2/5</span>
+            <span style="font-size:13px">😄</span>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px">
+            <span class="tag green" style="font-size:9px;padding:2px 8px">Minimal symptoms</span>
+          </div>
+          <p style="font-size:11px;color:rgba(255,255,255,.35);line-height:1.4">Great day! Felt almost normal. Went to yoga, cooked a proper meal...</p>
+        </div>
+        <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:rgba(255,255,255,.2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;align-self:center"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+    <div class="bottom-nav" id="nav-journal"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SCREEN 6: NEW JOURNAL ENTRY
+  ════════════════════════════════════════════ -->
+  <div class="screen" id="screen-journal-new">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="showScreen('journal')" style="margin-right:6px">
+        <svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      </button>
+      <div>
+        <h2 style="font-family:'Sora',sans-serif;font-weight:700;font-size:16px">Today's Log</h2>
+        <p style="font-size:10px;color:rgba(255,255,255,.35)">Friday, April 12, 2024</p>
+      </div>
+      <div style="width:34px"></div>
+    </div>
+
+    <div class="screen-content" style="padding:72px 16px 100px">
+      <!-- Pain -->
+      <div class="card" style="padding:16px;margin-bottom:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <span style="font-weight:600;font-size:14px">Pain level</span>
+          <span id="pain-val" style="font-family:'Sora',sans-serif;font-weight:700;font-size:22px;color:#f87171">4<span style="font-size:12px;color:rgba(255,255,255,.3)">/10</span></span>
+        </div>
+        <input type="range" id="pain-slider" min="0" max="10" value="4" oninput="updatePain(this.value)" style="margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,.3)">
+          <span>No pain</span><span>Moderate</span><span>Severe</span>
+        </div>
+        <button id="flare-btn" onclick="toggleFlare()" style="width:100%;margin-top:12px;padding:10px;border-radius:12px;border:1px solid #2a2a45;background:transparent;color:rgba(255,255,255,.4);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:.2s">
+          ⚡ Mark as flare day
+        </button>
+      </div>
+
+      <!-- Fatigue & Mood -->
+      <div style="display:flex;gap:10px;margin-bottom:12px">
+        <div class="card" style="flex:1;padding:14px">
+          <p style="font-size:12px;font-weight:600;margin-bottom:10px">Fatigue</p>
+          <div style="display:flex;gap:4px" id="fatigue-bars">
+            <div onclick="setFatigue(1)" style="flex:1;height:28px;border-radius:6px;background:#f59e0b;cursor:pointer"></div>
+            <div onclick="setFatigue(2)" style="flex:1;height:28px;border-radius:6px;background:#f59e0b;cursor:pointer"></div>
+            <div onclick="setFatigue(3)" style="flex:1;height:28px;border-radius:6px;background:#f59e0b;cursor:pointer"></div>
+            <div onclick="setFatigue(4)" style="flex:1;height:28px;border-radius:6px;background:rgba(255,255,255,.08);cursor:pointer"></div>
+            <div onclick="setFatigue(5)" style="flex:1;height:28px;border-radius:6px;background:rgba(255,255,255,.08);cursor:pointer"></div>
+          </div>
+          <p id="fat-lbl" style="font-size:10px;color:rgba(255,255,255,.4);text-align:center;margin-top:6px">Moderate</p>
+        </div>
+        <div class="card" style="flex:1;padding:14px">
+          <p style="font-size:12px;font-weight:600;margin-bottom:10px">Mood</p>
+          <div style="display:flex;gap:2px" id="mood-btns">
+            <button class="mood-btn" onclick="setMood(1)">😔</button>
+            <button class="mood-btn" onclick="setMood(2)">😞</button>
+            <button class="mood-btn" onclick="setMood(3)">😐</button>
+            <button class="mood-btn active" onclick="setMood(4)">😊</button>
+            <button class="mood-btn" onclick="setMood(5)">😄</button>
+          </div>
+          <p id="mood-lbl" style="font-size:10px;color:rgba(255,255,255,.4);text-align:center;margin-top:6px">Good</p>
+        </div>
+      </div>
+
+      <!-- Sleep -->
+      <div class="card" style="padding:16px;margin-bottom:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <span style="font-weight:600;font-size:14px">😴 Sleep last night</span>
+          <span id="sleep-val" style="font-weight:700;font-size:16px;color:#a78bfa">7h</span>
+        </div>
+        <input type="range" min="3" max="12" step="0.5" value="7" oninput="document.getElementById('sleep-val').textContent=this.value+'h'">
+      </div>
+
+      <!-- Symptoms -->
+      <div class="card" style="padding:16px;margin-bottom:12px">
+        <p style="font-size:14px;font-weight:600;margin-bottom:12px">Symptoms today</p>
+        <div style="display:flex;flex-wrap:wrap;gap:7px" id="symptoms-list"></div>
+      </div>
+
+      <!-- Notes -->
+      <div class="card" style="padding:16px;margin-bottom:16px">
+        <p style="font-size:14px;font-weight:600;margin-bottom:10px">Notes</p>
+        <textarea class="input" style="height:80px;resize:none;font-size:12px" placeholder="How are you really feeling today?"></textarea>
+      </div>
+
+      <button class="btn btn-primary" style="width:100%;padding:15px;font-size:14px;border-radius:14px" onclick="saveEntry(this)">
+        ✓ Save Today's Entry
+      </button>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════
+       SCREEN 7: TIPS
+  ════════════════════════════════════════════ -->
+  <div class="screen" id="screen-tips">
+    <div class="top-bar">
+      <div><h1 style="font-family:'Sora',sans-serif;font-weight:700;font-size:18px">Health Tips</h1></div>
+      <button class="icon-btn"><svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
+    </div>
+    <div class="screen-content" style="padding:72px 16px 88px">
+      <p class="page-sub" style="margin-bottom:14px">Evidence-based, filtered for your conditions</p>
+
+      <!-- Personalised banner -->
+      <div class="card" style="padding:12px 14px;margin-bottom:14px;border-color:rgba(124,58,237,.3);background:linear-gradient(135deg,rgba(124,58,237,.12),rgba(22,22,42,.95));display:flex;gap:10px;align-items:center">
+        <div style="width:36px;height:36px;border-radius:10px;background:rgba(124,58,237,.25);display:flex;align-items:center;justify-content:center;flex-shrink:0">✦</div>
+        <div>
+          <p style="font-size:12px;font-weight:600;color:#fff">Personalised for you</p>
+          <p style="font-size:10px;color:rgba(255,255,255,.4);margin-top:2px">Tips for Lupus (SLE) & Crohn's Disease</p>
+        </div>
+      </div>
+
+      <!-- Category tabs -->
+      <div class="tab-row" style="margin-bottom:14px">
+        <button class="tab-btn active">✦ All</button>
+        <button class="tab-btn">🥗 Nutrition</button>
+        <button class="tab-btn">🧘 Mindfulness</button>
+        <button class="tab-btn">🏃 Exercise</button>
+        <button class="tab-btn">😴 Sleep</button>
+        <button class="tab-btn">⚡ Flare Care</button>
+      </div>
+
+      <!-- Tip 1 -->
+      <div class="tip-card">
+        <div class="tip-stripe" style="background:linear-gradient(90deg,#15803d,#22c55e)"></div>
+        <div class="tip-body">
+          <div style="display:flex;align-items:flex-start;gap:10px">
+            <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#15803d,#22c55e);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px">🥗</div>
+            <div style="flex:1">
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap">
+                <span style="font-size:9px;font-weight:700;color:#86efac;text-transform:uppercase;letter-spacing:.08em">Nutrition</span>
+                <span style="font-size:9px;background:rgba(34,197,94,.15);color:#86efac;border:1px solid rgba(34,197,94,.3);padding:1px 7px;border-radius:100px;font-weight:600">892 saves</span>
+              </div>
+              <h3 style="font-size:13px;font-weight:600;color:#fff;line-height:1.4;margin-bottom:4px">Anti-Inflammatory Diet: The 5 Foods to Prioritize</h3>
+              <p style="font-size:11px;color:rgba(255,255,255,.5);line-height:1.5">Certain foods significantly reduce systemic inflammation. Here's what the research actually shows about fatty fish, turmeric, and more.</p>
+            </div>
+            <button onclick="toggleSave(this)" data-saved="false" style="background:none;border:none;cursor:pointer;font-size:16px;flex-shrink:0;transition:transform .2s">🔖</button>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.06)">
+            <span style="font-size:10px;color:rgba(255,255,255,.3)">⏱ 4 min read · Journal of Rheumatology, 2023</span>
+            <button style="font-size:11px;color:#86efac;background:none;border:none;cursor:pointer;font-weight:600">Read →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tip 2: NEW badge -->
+      <div class="tip-card">
+        <div class="tip-stripe" style="background:linear-gradient(90deg,#7c3aed,#c084fc)"></div>
+        <div class="tip-body">
+          <div style="display:flex;align-items:flex-start;gap:10px">
+            <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#7c3aed,#c084fc);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px">⚡</div>
+            <div style="flex:1">
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap">
+                <span style="font-size:9px;font-weight:700;color:#c4b5fd;text-transform:uppercase;letter-spacing:.08em">Flare Care</span>
+                <span style="font-size:9px;background:rgba(124,58,237,.2);color:#a78bfa;border:1px solid rgba(124,58,237,.4);padding:1px 7px;border-radius:100px;font-weight:700">NEW</span>
+              </div>
+              <h3 style="font-size:13px;font-weight:600;color:#fff;line-height:1.4;margin-bottom:4px">Managing Flare Fatigue: Energy Conservation Techniques</h3>
+              <p style="font-size:11px;color:rgba(255,255,255,.5);line-height:1.5">The PACE technique (Plan, Adapt, Conserve, Enjoy) helps you use energy efficiently on your worst days.</p>
+            </div>
+            <button onclick="toggleSave(this)" data-saved="false" style="background:none;border:none;cursor:pointer;font-size:16px;flex-shrink:0;transition:transform .2s">🔖</button>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.06)">
+            <span style="font-size:10px;color:rgba(255,255,255,.3)">⏱ 6 min · Arthritis Foundation</span>
+            <button style="font-size:11px;color:#a78bfa;background:none;border:none;cursor:pointer;font-weight:600">Read →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tip 3 -->
+      <div class="tip-card">
+        <div class="tip-stripe" style="background:linear-gradient(90deg,#1d4ed8,#3b82f6)"></div>
+        <div class="tip-body">
+          <div style="display:flex;align-items:flex-start;gap:10px">
+            <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#1d4ed8,#3b82f6);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px">🧘</div>
+            <div style="flex:1">
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
+                <span style="font-size:9px;font-weight:700;color:#93c5fd;text-transform:uppercase;letter-spacing:.08em">Mindfulness</span>
+              </div>
+              <h3 style="font-size:13px;font-weight:600;color:#fff;line-height:1.4;margin-bottom:4px">Mindfulness for Chronic Pain: What Actually Works</h3>
+              <p style="font-size:11px;color:rgba(255,255,255,.5);line-height:1.5">MBSR reduced pain by 29% and fatigue by 22% in a 2022 meta-analysis of 38 studies on autoimmune conditions.</p>
+            </div>
+            <button onclick="toggleSave(this)" data-saved="false" style="background:none;border:none;cursor:pointer;font-size:16px;flex-shrink:0;transition:transform .2s">🔖</button>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.06)">
+            <span style="font-size:10px;color:rgba(255,255,255,.3)">⏱ 5 min · Psychosomatic Medicine, 2022</span>
+            <button style="font-size:11px;color:#93c5fd;background:none;border:none;cursor:pointer;font-weight:600">Read →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tip 4 -->
+      <div class="tip-card">
+        <div class="tip-stripe" style="background:linear-gradient(90deg,#b45309,#f59e0b)"></div>
+        <div class="tip-body">
+          <div style="display:flex;align-items:flex-start;gap:10px">
+            <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#b45309,#f59e0b);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px">🏃</div>
+            <div style="flex:1">
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap">
+                <span style="font-size:9px;font-weight:700;color:#fcd34d;text-transform:uppercase;letter-spacing:.08em">Exercise</span>
+                <span style="font-size:9px;background:rgba(245,158,11,.15);color:#fcd34d;border:1px solid rgba(245,158,11,.3);padding:1px 7px;border-radius:100px;font-weight:600">NEW</span>
+              </div>
+              <h3 style="font-size:13px;font-weight:600;color:#fff;line-height:1.4;margin-bottom:4px">Exercise With Autoimmune Disease: Starting Safe</h3>
+              <p style="font-size:11px;color:rgba(255,255,255,.5);line-height:1.5">Low-intensity, consistent > high-intensity, sporadic. 150 min/week of moderate activity is the remission target.</p>
+            </div>
+            <button onclick="toggleSave(this)" data-saved="false" style="background:none;border:none;cursor:pointer;font-size:16px;flex-shrink:0;transition:transform .2s">🔖</button>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.06)">
+            <span style="font-size:10px;color:rgba(255,255,255,.3)">⏱ 7 min · British Journal of Sports Medicine</span>
+            <button style="font-size:11px;color:#fcd34d;background:none;border:none;cursor:pointer;font-weight:600">Read →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav" id="nav-tips"></div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════
+       SCREEN 8: WEEKLY REPORT
+  ════════════════════════════════════════════ -->
+  <div class="screen" id="screen-report">
+    <div class="top-bar">
+      <div><h1 style="font-family:'Sora',sans-serif;font-weight:700;font-size:18px">Weekly Report</h1><p style="font-size:10px;color:rgba(255,255,255,.35)">Apr 6 – Apr 12, 2024</p></div>
+      <div style="display:flex;gap:6px">
+        <button class="icon-btn"><svg viewBox="0 0 24 24" style="width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
+        <button class="icon-btn"><svg viewBox="0 0 24 24" style="width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+      </div>
+    </div>
+    <div class="screen-content" style="padding:72px 16px 88px">
+
+      <!-- Trend banner -->
+      <div class="card" style="padding:14px 16px;margin-bottom:14px;border-color:rgba(245,158,11,.3);background:linear-gradient(135deg,rgba(245,158,11,.08),rgba(22,22,42,.95));display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <p style="font-size:10px;color:rgba(255,255,255,.4);margin-bottom:4px">Overall trend this week</p>
+          <p style="font-family:'Sora',sans-serif;font-weight:700;font-size:20px;color:#fff">Stable</p>
+          <p style="font-size:11px;color:rgba(255,255,255,.4);margin-top:3px">Holding steady vs last week →</p>
+        </div>
+        <div style="width:52px;height:52px;border-radius:50%;border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.1);display:flex;align-items:center;justify-content:center;font-size:26px">〜</div>
+      </div>
+
+      <!-- Gauge row -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px">
+        <div class="gauge-wrap">
+          <div class="gauge-ring">
+            <svg viewBox="0 0 36 36" width="58" height="58"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="#ef4444" stroke-width="3" stroke-dasharray="35 100" stroke-linecap="round"/></svg>
+            <div class="gauge-num" style="color:#f87171;font-size:14px">3.8</div>
+          </div>
+          <div class="gauge-lbl">Avg Pain</div>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge-ring">
+            <svg viewBox="0 0 36 36" width="58" height="58"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="60 100" stroke-linecap="round"/></svg>
+            <div class="gauge-num" style="color:#fbbf24;font-size:14px">3.2</div>
+          </div>
+          <div class="gauge-lbl">Fatigue</div>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge-ring">
+            <svg viewBox="0 0 36 36" width="58" height="58"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="#7c3aed" stroke-width="3" stroke-dasharray="68 100" stroke-linecap="round"/></svg>
+            <div class="gauge-num" style="color:#a78bfa;font-size:14px">3.4</div>
+          </div>
+          <div class="gauge-lbl">Mood</div>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge-ring">
+            <svg viewBox="0 0 36 36" width="58" height="58"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="#06b6d4" stroke-width="3" stroke-dasharray="74 100" stroke-linecap="round"/></svg>
+            <div class="gauge-num" style="color:#67e8f9;font-size:14px">7.4</div>
+          </div>
+          <div class="gauge-lbl">Sleep h</div>
+        </div>
+      </div>
+
+      <!-- Stats row -->
+      <div style="display:flex;gap:8px;margin-bottom:14px">
+        <div class="stat-card"><span style="font-size:16px">⚡</span><div class="stat-value" style="color:#f87171;font-size:18px;margin-top:4px">1</div><div class="stat-label">flare days</div></div>
+        <div class="stat-card"><span style="font-size:16px">🔥</span><div class="stat-value" style="color:#fbbf24;font-size:18px;margin-top:4px">14d</div><div class="stat-label">log streak</div></div>
+        <div class="stat-card"><span style="font-size:16px">👥</span><div class="stat-value" style="color:#a78bfa;font-size:18px;margin-top:4px">34</div><div class="stat-label">posts read</div></div>
+      </div>
+
+      <!-- Area chart (SVG) -->
+      <div class="card" style="padding:14px 16px;margin-bottom:14px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <span style="font-size:12px;font-weight:600;color:#fff">Pain levels — this week</span>
+          <div style="display:flex;gap:4px">
+            <button style="padding:4px 10px;border-radius:8px;border:none;background:#7c3aed;color:#fff;font-size:10px;font-weight:600;cursor:pointer">Pain</button>
+            <button style="padding:4px 10px;border-radius:8px;border:1px solid #2a2a45;background:transparent;color:rgba(255,255,255,.4);font-size:10px;cursor:pointer">All</button>
+          </div>
+        </div>
+        <svg viewBox="0 0 300 80" style="width:100%;height:80px">
+          <defs>
+            <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ef4444" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <!-- Grid lines -->
+          <line x1="0" y1="20" x2="300" y2="20" stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+          <line x1="0" y1="40" x2="300" y2="40" stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+          <line x1="0" y1="60" x2="300" y2="60" stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+          <!-- Area -->
+          <path d="M0,64 L42,64 L84,64 L126,56 L168,28 L210,52 L252,44 L252,80 L0,80 Z" fill="url(#ag)"/>
+          <!-- Line -->
+          <path d="M0,64 L42,64 L84,64 L126,56 L168,28 L210,52 L252,44" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Dots -->
+          <circle cx="0" cy="64" r="3" fill="#ef4444"/>
+          <circle cx="42" cy="64" r="3" fill="#ef4444"/>
+          <circle cx="84" cy="64" r="3" fill="#ef4444"/>
+          <circle cx="126" cy="56" r="3" fill="#ef4444"/>
+          <circle cx="168" cy="28" r="4" fill="#ef4444" stroke="#0f0f1a" stroke-width="1.5"/>
+          <circle cx="210" cy="52" r="3" fill="#ef4444"/>
+          <circle cx="252" cy="44" r="3" fill="#ef4444"/>
+          <!-- Labels -->
+          <text x="0" y="78" font-size="9" fill="rgba(255,255,255,.3)" font-family="Inter">Sat</text>
+          <text x="38" y="78" font-size="9" fill="rgba(255,255,255,.3)" font-family="Inter">Sun</text>
+          <text x="80" y="78" font-size="9" fill="rgba(255,255,255,.3)" font-family="Inter">Mon</text>
+          <text x="120" y="78" font-size="9" fill="rgba(255,255,255,.3)" font-family="Inter">Tue</text>
+          <text x="162" y="78" font-size="9" fill="rgba(255,255,255,.3)" font-family="Inter">Wed</text>
+          <text x="204" y="78" font-size="9" fill="rgba(255,255,255,.3)" font-family="Inter">Thu</text>
+          <text x="248" y="78" font-size="9" fill="rgba(167,139,250,.8)" font-family="Inter" font-weight="600">Fri</text>
+        </svg>
+      </div>
+
+      <!-- Top symptoms -->
+      <div class="card" style="padding:14px 16px;margin-bottom:14px">
+        <p style="font-size:13px;font-weight:600;margin-bottom:12px">Most frequent symptoms</p>
+        <div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:12px;color:rgba(255,255,255,.8)">Joint pain</span><span style="font-size:10px;color:rgba(255,255,255,.35)">6× this week</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:85%;background:linear-gradient(90deg,#7c3aed,#c084fc)"></div></div>
+        </div>
+        <div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:12px;color:rgba(255,255,255,.8)">Fatigue</span><span style="font-size:10px;color:rgba(255,255,255,.35)">5× this week</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:70%;background:linear-gradient(90deg,#f59e0b,#fbbf24)"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:12px;color:rgba(255,255,255,.8)">Brain fog</span><span style="font-size:10px;color:rgba(255,255,255,.35)">4× this week</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:57%;background:linear-gradient(90deg,#3b82f6,#60a5fa)"></div></div>
+        </div>
+      </div>
+
+      <!-- AI Insights -->
+      <div style="margin-bottom:12px">
+        <p style="font-size:13px;font-weight:600;color:#fff;display:flex;align-items:center;gap:6px;margin-bottom:10px">
+          <span style="color:#a78bfa">✦</span> AI Insights
+        </p>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="padding:12px 14px;border-radius:14px;background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.2);display:flex;gap:10px">
+            <span style="color:#a78bfa;flex-shrink:0;margin-top:2px">✦</span>
+            <p style="font-size:12px;color:rgba(255,255,255,.7);line-height:1.55">Your pain levels were highest on April 10 — this coincided with reported stress and sun exposure in your log.</p>
+          </div>
+          <div style="padding:12px 14px;border-radius:14px;background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.2);display:flex;gap:10px">
+            <span style="color:#a78bfa;flex-shrink:0;margin-top:2px">✦</span>
+            <p style="font-size:12px;color:rgba(255,255,255,.7);line-height:1.55">Sleep averaging 7.4h this week — a 0.6h improvement over last week, which may explain better mood scores.</p>
+          </div>
+          <div style="padding:12px 14px;border-radius:14px;background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.2);display:flex;gap:10px">
+            <span style="color:#a78bfa;flex-shrink:0;margin-top:2px">✦</span>
+            <p style="font-size:12px;color:rgba(255,255,255,.7);line-height:1.55">Brain fog appeared 4/7 days and often followed nights under 6.5 hours of sleep.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recommendations -->
+      <div style="margin-bottom:16px">
+        <p style="font-size:13px;font-weight:600;color:#fff;display:flex;align-items:center;gap:6px;margin-bottom:10px">
+          <span style="color:#fbbf24">💡</span> Recommendations
+        </p>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="padding:12px 14px;border-radius:14px;background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);display:flex;gap:10px">
+            <span style="color:#fbbf24;flex-shrink:0;margin-top:2px">→</span>
+            <p style="font-size:12px;color:rgba(255,255,255,.7);line-height:1.55">Consider UV-protective sun hat as a daily habit — sun exposure appeared as a flare trigger this week.</p>
+          </div>
+          <div style="padding:12px 14px;border-radius:14px;background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);display:flex;gap:10px">
+            <span style="color:#fbbf24;flex-shrink:0;margin-top:2px">→</span>
+            <p style="font-size:12px;color:rgba(255,255,255,.7);line-height:1.55">Your energy peaks between 10am–1pm. Try scheduling important tasks in that window.</p>
+          </div>
+        </div>
+      </div>
+
+      <p style="text-align:center;font-size:10px;color:rgba(255,255,255,.2)">Next report: Sunday, Apr 19 · Generated by AI 🤖</p>
+    </div>
+    <div class="bottom-nav" id="nav-report"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SCREEN 9: RESOURCES
+  ════════════════════════════════════════════ -->
+  <div class="screen" id="screen-resources">
+    <div class="top-bar">
+      <div><h1 style="font-family:'Sora',sans-serif;font-weight:700;font-size:18px">Resources</h1></div>
+      <button class="icon-btn"><svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
+    </div>
+    <div class="screen-content" style="padding:72px 16px 88px">
+      <p class="page-sub" style="margin-bottom:14px">Curated communities for every condition</p>
+
+      <!-- Stats -->
+      <div style="display:flex;gap:8px;margin-bottom:14px">
+        <div class="stat-card"><div style="width:20px;height:20px;background:red;border-radius:4px;margin:0 auto 6px;display:flex;align-items:center;justify-content:center">▶</div><div class="stat-value" style="color:#f87171;font-size:18px">8</div><div class="stat-label">YouTube</div></div>
+        <div class="stat-card"><div style="width:20px;height:20px;background:#1877f2;border-radius:4px;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff">f</div><div class="stat-value" style="color:#60a5fa;font-size:18px">6</div><div class="stat-label">Facebook</div></div>
+        <div class="stat-card"><div style="width:20px;height:20px;background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);border-radius:4px;margin:0 auto 6px"></div><div class="stat-value" style="color:#f9a8d4;font-size:18px">7</div><div class="stat-label">Instagram</div></div>
+      </div>
+
+      <!-- Platform tabs -->
+      <div class="tab-row" style="margin-bottom:10px">
+        <button class="tab-btn active">All</button>
+        <button class="tab-btn">▶ YouTube</button>
+        <button class="tab-btn">Facebook</button>
+        <button class="tab-btn">Instagram</button>
+        <button class="tab-btn">Websites</button>
+      </div>
+
+      <!-- Condition filter -->
+      <div class="nav-row" style="margin-bottom:14px">
+        <button class="tab-btn active" style="font-size:10px;padding:5px 10px">All conditions</button>
+        <button class="tab-btn" style="font-size:10px;padding:5px 10px">Lupus</button>
+        <button class="tab-btn" style="font-size:10px;padding:5px 10px">RA</button>
+        <button class="tab-btn" style="font-size:10px;padding:5px 10px">MS</button>
+        <button class="tab-btn" style="font-size:10px;padding:5px 10px">Crohn's</button>
+        <button class="tab-btn" style="font-size:10px;padding:5px 10px">T1D</button>
+      </div>
+
+      <!-- Resource cards -->
+      <a class="resource-card" href="https://www.youtube.com/@lupuschick" target="_blank">
+        <div class="res-icon" style="background:linear-gradient(135deg,#991b1b,#ef4444)">▶</div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap">
+            <span style="font-size:13px;font-weight:600;color:#fff">LupusChick</span>
+            <span style="font-size:9px;color:#86efac">✓ Verified</span>
+            <span style="font-size:9px;color:rgba(255,255,255,.35);margin-left:auto">45K subs</span>
+          </div>
+          <p style="font-size:11px;color:rgba(255,255,255,.5);line-height:1.4;margin-bottom:6px">Personal lupus journey, diet tips, advocacy & honest conversations.</p>
+          <span class="tag" style="font-size:9px;padding:2px 8px">Lupus</span>
+        </div>
+      </a>
+
+      <a class="resource-card" href="https://www.facebook.com/groups/lupuswarriors" target="_blank">
+        <div class="res-icon" style="background:linear-gradient(135deg,#1e3a8a,#3b82f6);font-size:18px;font-weight:900;color:#fff;font-family:serif">f</div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap">
+            <span style="font-size:13px;font-weight:600;color:#fff">Lupus Warriors</span>
+            <span style="font-size:9px;color:rgba(255,255,255,.35);margin-left:auto">400K members</span>
+          </div>
+          <p style="font-size:11px;color:rgba(255,255,255,.5);line-height:1.4;margin-bottom:6px">Massive peer support group — share experiences, ask questions, find local warriors.</p>
+          <span class="tag" style="font-size:9px;padding:2px 8px">Lupus</span>
+        </div>
+      </a>
+
+      <a class="resource-card" href="https://www.instagram.com/beyondtype1" target="_blank">
+        <div class="res-icon" style="background:linear-gradient(135deg,#9d174d,#ec4899)">📷</div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap">
+            <span style="font-size:13px;font-weight:600;color:#fff">@beyondtype1</span>
+            <span style="font-size:9px;color:#86efac">✓ Verified</span>
+            <span style="font-size:9px;color:rgba(255,255,255,.35);margin-left:auto">310K</span>
+          </div>
+          <p style="font-size:11px;color:rgba(255,255,255,.5);line-height:1.4;margin-bottom:6px">T1D advocacy, athlete stories, CGM technology & community events.</p>
+          <span class="tag" style="font-size:9px;padding:2px 8px">Type 1 Diabetes</span>
+        </div>
+      </a>
+
+      <a class="resource-card" href="https://www.instagram.com/invisibleillnessclub" target="_blank">
+        <div class="res-icon" style="background:linear-gradient(135deg,#7c2d8e,#c084fc)">📷</div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap">
+            <span style="font-size:13px;font-weight:600;color:#fff">@invisibleillnessclub</span>
+            <span style="font-size:9px;color:rgba(255,255,255,.35);margin-left:auto">280K</span>
+          </div>
+          <p style="font-size:11px;color:rgba(255,255,255,.5);line-height:1.4;margin-bottom:6px">Cross-condition community for all invisible illnesses — validating and human.</p>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <span class="tag" style="font-size:9px;padding:2px 8px">Lupus</span>
+            <span class="tag" style="font-size:9px;padding:2px 8px">RA</span>
+            <span class="tag" style="font-size:9px;padding:2px 8px">MS</span>
+          </div>
+        </div>
+      </a>
+
+      <a class="resource-card" href="https://www.facebook.com/groups/youngadultsautoimmune" target="_blank">
+        <div class="res-icon" style="background:linear-gradient(135deg,#1e3a8a,#3b82f6);font-size:18px;font-weight:900;color:#fff;font-family:serif">f</div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap">
+            <span style="font-size:13px;font-weight:600;color:#fff">Young Adults with Autoimmune</span>
+            <span style="font-size:9px;color:rgba(255,255,255,.35);margin-left:auto">35K</span>
+          </div>
+          <p style="font-size:11px;color:rgba(255,255,255,.5);line-height:1.4;margin-bottom:6px">18–35 year olds navigating work, dating, and relationships with chronic illness.</p>
+          <span class="tag amber" style="font-size:9px;padding:2px 8px">All conditions</span>
+        </div>
+      </a>
+    </div>
+    <div class="bottom-nav" id="nav-resources"></div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════
+       SCREEN 10: PROFILE
+  ════════════════════════════════════════════ -->
+  <div class="screen" id="screen-profile">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="showScreen('dashboard')" style="margin-right:6px">
+        <svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      </button>
+      <h2 style="font-family:'Sora',sans-serif;font-weight:700;font-size:16px">My Profile</h2>
+      <button class="btn btn-ghost" style="padding:6px 12px;font-size:11px;border-radius:10px">Edit</button>
+    </div>
+
+    <div class="screen-content" style="padding:72px 16px 88px">
+      <!-- Avatar & identity -->
+      <div style="display:flex;flex-direction:column;align-items:center;padding:20px 0 24px;text-align:center">
+        <div style="position:relative;margin-bottom:12px">
+          <img src="https://api.dicebear.com/8.x/avataaars/svg?seed=Alex&backgroundColor=b6e3f4"
+               style="width:80px;height:80px;border-radius:50%;border:3px solid #7c3aed;box-shadow:0 0 20px rgba(124,58,237,.4)">
+          <div style="position:absolute;bottom:2px;right:2px;width:18px;height:18px;background:#22c55e;border-radius:50%;border:2.5px solid #0f0f1a"></div>
+        </div>
+        <h2 style="font-family:'Sora',sans-serif;font-weight:700;font-size:22px;margin-bottom:3px">Alex Rivera</h2>
+        <p style="font-size:12px;color:rgba(255,255,255,.4);margin-bottom:8px">@alexrivera · Member since 2023</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:12px">
+          <span class="tag">Lupus (SLE)</span>
+          <span class="tag">Crohn's Disease</span>
+        </div>
+        <p style="font-size:12px;color:rgba(255,255,255,.55);line-height:1.6;max-width:280px">Living with lupus + Crohn's since 2019. Sharing the messy, real side of chronic illness 💜</p>
+      </div>
+
+      <!-- Stats row -->
+      <div style="display:flex;gap:8px;margin-bottom:16px">
+        <div class="stat-card">
+          <div style="font-size:18px;margin-bottom:4px">🔥</div>
+          <div class="stat-value" style="color:#fcd34d;font-size:20px">14</div>
+          <div class="stat-label">day streak</div>
+        </div>
+        <div class="stat-card">
+          <div style="font-size:18px;margin-bottom:4px">📓</div>
+          <div class="stat-value" style="color:#a78bfa;font-size:20px">187</div>
+          <div class="stat-label">entries</div>
+        </div>
+        <div class="stat-card">
+          <div style="font-size:18px;margin-bottom:4px">👥</div>
+          <div class="stat-value" style="color:#60a5fa;font-size:20px">43</div>
+          <div class="stat-label">following</div>
+        </div>
+        <div class="stat-card">
+          <div style="font-size:18px;margin-bottom:4px">❤️</div>
+          <div class="stat-value" style="color:#f87171;font-size:20px">281</div>
+          <div class="stat-label">received</div>
+        </div>
+      </div>
+
+      <!-- Badges -->
+      <div class="card" style="padding:16px;margin-bottom:14px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <span style="font-size:13px;font-weight:600">Badges earned</span>
+          <span style="font-size:10px;color:#a78bfa">4 / 18 unlocked</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+          <div style="text-align:center">
+            <div style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,rgba(245,158,11,.2),rgba(253,186,116,.1));border:1px solid rgba(245,158,11,.4);display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 5px">🔥</div>
+            <p style="font-size:9px;color:rgba(255,255,255,.5);line-height:1.3">2-Week<br>Streak</p>
+          </div>
+          <div style="text-align:center">
+            <div style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,rgba(124,58,237,.2),rgba(192,132,252,.1));border:1px solid rgba(124,58,237,.4);display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 5px">⭐</div>
+            <p style="font-size:9px;color:rgba(255,255,255,.5);line-height:1.3">Community<br>Star</p>
+          </div>
+          <div style="text-align:center">
+            <div style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,rgba(236,72,153,.15),rgba(249,168,212,.1));border:1px solid rgba(236,72,153,.3);display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 5px">💜</div>
+            <p style="font-size:9px;color:rgba(255,255,255,.5);line-height:1.3">First<br>Share</p>
+          </div>
+          <div style="text-align:center">
+            <div style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,rgba(59,130,246,.15),rgba(96,165,250,.1));border:1px solid rgba(59,130,246,.3);display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 5px">📌</div>
+            <p style="font-size:9px;color:rgba(255,255,255,.5);line-height:1.3">Tip<br>Saver</p>
+          </div>
+          <!-- Locked badges -->
+          <div style="text-align:center;opacity:.3">
+            <div style="width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid #2a2a45;display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 5px">🏅</div>
+            <p style="font-size:9px;color:rgba(255,255,255,.4);line-height:1.3">30-Day<br>Streak</p>
+          </div>
+          <div style="text-align:center;opacity:.3">
+            <div style="width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid #2a2a45;display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 5px">🌟</div>
+            <p style="font-size:9px;color:rgba(255,255,255,.4);line-height:1.3">Top<br>Helper</p>
+          </div>
+          <div style="text-align:center;opacity:.3">
+            <div style="width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid #2a2a45;display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 5px">🧠</div>
+            <p style="font-size:9px;color:rgba(255,255,255,.4);line-height:1.3">Insight<br>Guru</p>
+          </div>
+          <div style="text-align:center;opacity:.3">
+            <div style="width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid #2a2a45;display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 5px">💎</div>
+            <p style="font-size:9px;color:rgba(255,255,255,.4);line-height:1.3">Pro<br>Member</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent posts -->
+      <div style="margin-bottom:14px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <span style="font-size:13px;font-weight:600">My posts</span>
+          <span style="font-size:11px;color:#a78bfa;cursor:pointer">See all →</span>
+        </div>
+        <div class="post-card">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+            <span class="tag" style="font-size:9px;padding:2px 8px">Experience</span>
+            <span style="font-size:10px;color:rgba(255,255,255,.3)">3 days ago</span>
+          </div>
+          <p style="font-size:13px;color:rgba(255,255,255,.78);line-height:1.6">Had my rheumatology follow-up today. Finally feel like my doctor is actually listening. It took 2 years to get here but we have a plan 💙</p>
+          <div class="post-actions">
+            <span style="font-size:12px;color:rgba(255,255,255,.35);display:flex;align-items:center;gap:5px">❤️ 47</span>
+            <span style="font-size:12px;color:rgba(255,255,255,.35);display:flex;align-items:center;gap:5px">💬 12</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings shortcuts -->
+      <div class="card" style="padding:4px 0;margin-bottom:16px">
+        <button onclick="showToast('Settings coming in the full app!')" style="width:100%;padding:14px 16px;background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:12px;border-bottom:1px solid #1e1e35">
+          <span style="font-size:16px">🔔</span>
+          <span style="font-size:13px;color:rgba(255,255,255,.75)">Notification settings</span>
+          <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:rgba(255,255,255,.25);fill:none;stroke-width:2;margin-left:auto"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <button onclick="showToast('Privacy settings coming in the full app!')" style="width:100%;padding:14px 16px;background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:12px;border-bottom:1px solid #1e1e35">
+          <span style="font-size:16px">🔒</span>
+          <span style="font-size:13px;color:rgba(255,255,255,.75)">Privacy & data</span>
+          <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:rgba(255,255,255,.25);fill:none;stroke-width:2;margin-left:auto"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <button onclick="showToast('Upgrade to Flare Pro for unlimited logs & full AI reports!')" style="width:100%;padding:14px 16px;background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:12px">
+          <span style="font-size:16px">✦</span>
+          <span style="font-size:13px;color:#a78bfa;font-weight:600">Upgrade to Flare Pro</span>
+          <span style="font-size:10px;background:linear-gradient(135deg,#7c3aed,#f59e0b);color:#fff;padding:2px 8px;border-radius:100px;font-weight:700;margin-left:auto">$7.99/mo</span>
+        </button>
+      </div>
+
+      <button onclick="showToast('Signing you out... see you soon! 👋')" class="btn btn-ghost" style="width:100%;padding:13px;font-size:13px;border-radius:12px;color:rgba(255,255,255,.4);border-color:#2a2a45">
+        Sign out
+      </button>
+    </div>
+    <div class="bottom-nav" id="nav-profile"></div>
+  </div>
+
+</div><!-- end .device -->
+
+
+<!-- ═══════ SCREEN SELECTOR ═══════ -->
+<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:20px;max-width:600px">
+  <button onclick="showScreen('landing')" style="padding:7px 14px;border-radius:10px;border:1px solid #2a2a45;background:#111122;color:rgba(255,255,255,.6);font-family:'Inter',sans-serif;font-size:11px;cursor:pointer;transition:.2s" onmouseover="this.style.background='#1e1e35'" onmouseout="this.style.background='#111122'">🏠 Landing</button>
+  <button onclick="showScreen('onboarding')" style="padding:7px 14px;border-radius:10px;border:1px solid #2a2a45;background:#111122;color:rgba(255,255,255,.6);font-family:'Inter',sans-serif;font-size:11px;cursor:pointer;transition:.2s" onmouseover="this.style.background='#1e1e35'" onmouseout="this.style.background='#111122'">👤 Onboarding</button>
+  <button onclick="showScreen('dashboard')" style="padding:7px 14px;border-radius:10px;border:1px solid #2a2a45;background:#111122;color:rgba(255,255,255,.6);font-family:'Inter',sans-serif;font-size:11px;cursor:pointer;transition:.2s" onmouseover="this.style.background='#1e1e35'" onmouseout="this.style.background='#111122'">📊 Dashboard</button>
+  <button onclick="showScreen('community')" style="padding:7px 14px;border-radius:10px;border:1px solid #2a2a45;background:#111122;color:rgba(255,255,255,.6);font-family:'Inter',sans-serif;font-size:11px;cursor:pointer;transition:.2s" onmouseover="this.style.background='#1e1e35'" onmouseout="this.style.background='#111122'">👥 Community</button>
+  <button onclick="showScreen('journal')" style="padding:7px 14px;border-radius:10px;border:1px solid #2a2a45;background:#111122;color:rgba(255,255,255,.6);font-family:'Inter',sans-serif;font-size:11px;cursor:pointer;transition:.2s" onmouseover="this.style.background='#1e1e35'" onmouseout="this.style.background='#111122'">📓 Journal</button>
+  <button onclick="showScreen('journal-new')" style="padding:7px 14px;border-radius:10px;border:1px solid #2a2a45;background:#111122;color:rgba(255,255,255,.6);font-family:'Inter',sans-serif;font-size:11px;cursor:pointer;transition:.2s" onmouseover="this.style.background='#1e1e35'" onmouseout="this.style.background='#111122'">✏️ Log Entry</button>
+  <button onclick="showScreen('tips')" style="padding:7px 14px;border-radius:10px;border:1px solid #2a2a45;background:#111122;color:rgba(255,255,255,.6);font-family:'Inter',sans-serif;font-size:11px;cursor:pointer;transition:.2s" onmouseover="this.style.background='#1e1e35'" onmouseout="this.style.background='#111122'">💡 Tips</button>
+  <button onclick="showScreen('report')" style="padding:7px 14px;border-radius:10px;border:1px solid #2a2a45;background:#111122;color:rgba(255,255,255,.6);font-family:'Inter',sans-serif;font-size:11px;cursor:pointer;transition:.2s" onmouseover="this.style.background='#1e1e35'" onmouseout="this.style.background='#111122'">📈 Report</button>
+  <button onclick="showScreen('resources')" style="padding:7px 14px;border-radius:10px;border:1px solid #2a2a45;background:#111122;color:rgba(255,255,255,.6);font-family:'Inter',sans-serif;font-size:11px;cursor:pointer;transition:.2s" onmouseover="this.style.background='#1e1e35'" onmouseout="this.style.background='#111122'">🔗 Resources</button>
+  <button onclick="showScreen('profile')" style="padding:7px 14px;border-radius:10px;border:1px solid #2a2a45;background:#111122;color:rgba(255,255,255,.6);font-family:'Inter',sans-serif;font-size:11px;cursor:pointer;transition:.2s" onmouseover="this.style.background='#1e1e35'" onmouseout="this.style.background='#111122'">👤 Profile</button>
+</div>
+
+<script>
+// ─── NAVIGATION ───────────────────────────────────────────────
+const NAV_ITEMS = [
+  { id: 'dashboard', label: 'Home',      svg: '<path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>' },
+  { id: 'community', label: 'Community', svg: '<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>' },
+  { id: 'journal',   label: 'Journal',   svg: '<path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>' },
+  { id: 'tips',      label: 'Tips',      svg: '<path d="M12 2a7 7 0 017 7c0 2.38-1.19 4.47-3 5.74V17a2 2 0 01-2 2H10a2 2 0 01-2-2v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 017-7zM9 21h6"/>' },
+  { id: 'report',    label: 'Report',    svg: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>' },
+];
+
+function buildNav(containerId, activeId) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = NAV_ITEMS.map(item => `
+    <button class="nav-item ${item.id === activeId ? 'active' : ''}"
+            onclick="showScreen('${item.id}')">
+      <svg viewBox="0 0 24 24">${item.svg}</svg>
+      <span class="nav-label">${item.label}</span>
+    </button>
+  `).join('');
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById('screen-' + id);
+  if (target) target.classList.add('active');
+  // Build nav
+  const activeNavId = id === 'journal-new' ? 'journal' : id;
+  ['dashboard','community','journal','tips','report','resources','profile'].forEach(s => {
+    buildNav('nav-' + s, activeNavId);
+  });
+  // Scroll to top
+  const sc = target && target.querySelector('.screen-content');
+  if (sc) sc.scrollTop = 0;
+  // Render dynamic content
+  if (id === 'journal-new') renderSymptoms();
+  if (id === 'onboarding')  renderConditions();
+}
+
+// Init navs
+['dashboard','community','journal','tips','report','resources','profile'].forEach(id => buildNav('nav-' + id, id));
+
+// ─── ONBOARDING CONDITIONS ─────────────────────────────────────
+const CONDITIONS = ['Lupus (SLE)','Rheumatoid Arthritis','Multiple Sclerosis',"Crohn's Disease",'Ulcerative Colitis','Psoriasis / PsA','Type 1 Diabetes','Celiac Disease',"Hashimoto's","Sjogren's",'Ankylosing Spondylitis','Other'];
+const selectedConds = new Set(['Lupus (SLE)',"Crohn's Disease"]);
+
+function renderConditions() {
+  const el = document.getElementById('condition-list');
+  if (!el) return;
+  el.innerHTML = CONDITIONS.map(c => `
+    <button onclick="toggleCond('${c.replace(/'/g,"\\'")}',this)"
+      style="padding:8px 14px;border-radius:100px;border:1px solid ${selectedConds.has(c) ? '#7c3aed' : '#2a2a45'};
+             background:${selectedConds.has(c) ? 'rgba(124,58,237,.2)' : 'transparent'};
+             color:${selectedConds.has(c) ? '#fff' : 'rgba(255,255,255,.5)'};
+             font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:.2s">
+      ${selectedConds.has(c) ? '✓ ' : ''}${c}
+    </button>
+  `).join('');
+}
+
+function toggleCond(c, btn) {
+  if (selectedConds.has(c)) selectedConds.delete(c);
+  else selectedConds.add(c);
+  renderConditions();
+}
+
+renderConditions();
+
+// ─── SYMPTOMS (new entry) ─────────────────────────────────────
+const SYMS = ['Joint pain','Fatigue','Brain fog','Rash','Headache','Nausea','Swelling','Stiffness','Shortness of breath','Abdominal pain','Eye inflammation','Hair loss','Numbness','Fever'];
+const activeSyms = new Set(['Joint pain','Fatigue','Brain fog']);
+
+function renderSymptoms() {
+  const el = document.getElementById('symptoms-list');
+  if (!el) return;
+  el.innerHTML = SYMS.map(s => `
+    <button onclick="toggleSym('${s}',this)"
+      style="padding:7px 12px;border-radius:100px;border:1px solid ${activeSyms.has(s) ? '#7c3aed' : '#2a2a45'};
+             background:${activeSyms.has(s) ? 'rgba(124,58,237,.2)' : 'transparent'};
+             color:${activeSyms.has(s) ? '#fff' : 'rgba(255,255,255,.45)'};
+             font-family:'Inter',sans-serif;font-size:11px;font-weight:600;cursor:pointer;transition:.2s">
+      ${activeSyms.has(s) ? '✓ ' : ''}${s}
+    </button>
+  `).join('');
+}
+
+function toggleSym(s) {
+  if (activeSyms.has(s)) activeSyms.delete(s);
+  else activeSyms.add(s);
+  renderSymptoms();
+}
+
+// renderSymptoms is now called directly inside showScreen()
+
+// ─── PAIN SLIDER ──────────────────────────────────────────────
+function updatePain(val) {
+  const el = document.getElementById('pain-val');
+  const color = val <= 2 ? '#86efac' : val <= 5 ? '#fbbf24' : '#f87171';
+  if (el) el.innerHTML = `<span style="color:${color}">${val}</span><span style="font-size:12px;color:rgba(255,255,255,.3)">/10</span>`;
+  const slider = document.getElementById('pain-slider');
+  const pct = (val / 10) * 100;
+  const c = val <= 2 ? '#22c55e' : val <= 5 ? '#f59e0b' : '#ef4444';
+  if (slider) slider.style.background = `linear-gradient(to right, ${c} ${pct}%, rgba(255,255,255,.08) ${pct}%)`;
+}
+updatePain(4);
+
+let flareActive = false;
+function toggleFlare() {
+  flareActive = !flareActive;
+  const btn = document.getElementById('flare-btn');
+  if (btn) {
+    btn.style.background = flareActive ? 'rgba(239,68,68,.15)' : 'transparent';
+    btn.style.borderColor = flareActive ? '#ef4444' : '#2a2a45';
+    btn.style.color = flareActive ? '#fca5a5' : 'rgba(255,255,255,.4)';
+    btn.textContent = flareActive ? '⚡ Flare day — marked' : '⚡ Mark as flare day';
+  }
+}
+
+// ─── FATIGUE ──────────────────────────────────────────────────
+const fatLabels = ['','Minimal','Mild','Moderate','High','Exhausted'];
+let fatLevel = 3;
+function setFatigue(n) {
+  fatLevel = n;
+  const bars = document.getElementById('fatigue-bars');
+  if (bars) {
+    bars.querySelectorAll('div').forEach((b, i) => {
+      b.style.background = i < n ? '#f59e0b' : 'rgba(255,255,255,.08)';
+    });
+  }
+  const lbl = document.getElementById('fat-lbl');
+  if (lbl) lbl.textContent = fatLabels[n];
+}
+
+// ─── MOOD ─────────────────────────────────────────────────────
+const moodLabels = ['','Rough','Low','Okay','Good','Great'];
+let moodVal = 4;
+function setMood(n) {
+  moodVal = n;
+  document.querySelectorAll('.mood-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === n - 1);
+  });
+  const lbl = document.getElementById('mood-lbl');
+  if (lbl) lbl.textContent = moodLabels[n];
+}
+
+// ─── LIKE TOGGLE ──────────────────────────────────────────────
+function toggleLike(e, btnId, countId) {
+  e.stopPropagation();
+  const btn = document.getElementById(btnId);
+  const cnt = document.getElementById(countId);
+  if (!btn || !cnt) return;
+  const liked = btn.classList.toggle('liked');
+  const n = parseInt(cnt.textContent);
+  cnt.textContent = liked ? n + 1 : n - 1;
+  const path = btn.querySelector('path');
+  if (path) {
+    path.setAttribute('fill', liked ? '#e879f9' : 'none');
+    path.setAttribute('stroke', liked ? '#e879f9' : 'currentColor');
+  }
+  btn.classList.add('pop');
+  setTimeout(() => btn.classList.remove('pop'), 250);
+}
+
+// ─── COMPOSE TOGGLE ───────────────────────────────────────────
+function toggleCompose() {
+  const box = document.getElementById('compose-box');
+  if (box) box.style.display = box.style.display === 'none' ? 'block' : 'none';
+}
+
+// ─── SAVE ENTRY ───────────────────────────────────────────────
+function saveEntry(btn) {
+  btn.disabled = true;
+  btn.textContent = '✓ Entry saved! 🎉';
+  btn.style.background = 'linear-gradient(135deg,#15803d,#22c55e)';
+  btn.style.boxShadow = '0 0 24px rgba(34,197,94,.4)';
+  showToast('Journey entry saved! 🔥 Keep that streak going!');
+  setTimeout(() => {
+    btn.disabled = false;
+    btn.textContent = "✓ Entry saved!";
+    btn.style.background = '';
+    btn.style.boxShadow = '';
+    showScreen('journal');
+  }, 1400);
+}
+
+// ─── SAVE TIP ─────────────────────────────────────────────────
+function toggleSave(btn) {
+  const isSaved = btn.dataset.saved === 'true';
+  if (isSaved) {
+    btn.dataset.saved = 'false';
+    btn.textContent = '🔖';
+    btn.style.transform = 'scale(1)';
+    showToast('Removed from saved');
+  } else {
+    btn.dataset.saved = 'true';
+    btn.textContent = '✅';
+    btn.style.transform = 'scale(1.3)';
+    setTimeout(() => { btn.style.transform = 'scale(1)'; }, 200);
+    showToast('Tip saved! ✨');
+  }
+  btn.style.transition = 'transform .2s';
+}
+
+// ─── TAB BUTTONS ─────────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const row = this.closest('.tab-row, .nav-row');
+    if (row) row.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// ─── TOAST ────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  let t = document.getElementById('toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast';
+    const dev = document.querySelector(".device");
+    (dev || document.body).appendChild(t);
+  }
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+
+// ─── PUBLISH POST ─────────────────────────────────────────────
+function publishPost() {
+  const box = document.getElementById('compose-box');
+  const ta = box && box.querySelector('textarea');
+  if (!ta || !ta.value.trim()) {
+    showToast('Write something first! ✍️');
+    return;
+  }
+  const activeTab = box.querySelector('.tab-btn.active');
+  const type = activeTab ? activeTab.textContent.trim() : 'Post';
+  showToast(type + ' shared with the community 💜');
+  ta.value = '';
+  if (box) box.style.display = 'none';
+}
+
+</script>
+</body>
+</html>
